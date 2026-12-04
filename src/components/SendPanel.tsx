@@ -26,12 +26,33 @@ const MODES: { id: SendMode; label: string; hint: string }[] = [
 
 const enc = encodeURIComponent;
 
+type Platform = 'android' | 'ios' | 'desktop';
+
+function getPlatform(): Platform {
+  if (typeof navigator === 'undefined') return 'desktop';
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  return 'desktop';
+}
+
+function toAndroidIntent(appUrl: string, fallbackUrl: string, pkg?: string): string {
+  const idx = appUrl.indexOf('://');
+  const scheme = appUrl.slice(0, idx);
+  const rest = appUrl.slice(idx + 3);
+  const parts = [`scheme=${scheme}`, 'action=android.intent.action.VIEW'];
+  if (pkg) parts.push(`package=${pkg}`);
+  parts.push(`S.browser_fallback_url=${enc(fallbackUrl)}`);
+  return `intent://${rest}#Intent;${parts.join(';')};end`;
+}
+
 interface Target {
   id: string;
   name: string;
   color: string;
   icon: ReactNode;
   href: string;
+  fallbackHref?: string;
   newTab: boolean;
   copyFirst?: boolean;
   msg: string;
@@ -40,6 +61,7 @@ interface Target {
 export default function SendPanel({ card, recipient, title, mode, onMode, onEmpty, onSwitchRecipient }: Props) {
   const payload = useMemo(() => composeShare(card, recipient, mode, title), [card, recipient, mode, title]);
   const [copied, setCopied] = useState<'text' | 'link' | null>(null);
+  const platform = useMemo(getPlatform, []);
   const empty = !card.message.trim();
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const whom = recipient.id === 'other' ? 'получателю' : recipient.label.toLowerCase();
@@ -56,14 +78,37 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
     launchFireworks(3);
   };
 
+  const makeLink = (webUrl: string, appUrl: string, androidPkg?: string) => {
+    if (platform === 'android') {
+      return { href: toAndroidIntent(appUrl, webUrl, androidPkg), newTab: false };
+    }
+    if (platform === 'ios') {
+      return { href: appUrl, fallbackHref: webUrl, newTab: false };
+    }
+    return { href: webUrl, newTab: true };
+  };
+
+  const tgWeb = `https://t.me/share/url?url=${enc(payload.combined)}`;
+  const tgApp = payload.url
+    ? `tg://msg_url?url=${enc(payload.url)}&text=${enc(payload.text)}`
+    : `tg://msg?text=${enc(payload.combined)}`;
+
+  const waWeb = `https://wa.me/?text=${enc(payload.combined)}`;
+  const waApp = `whatsapp://send?text=${enc(payload.combined)}`;
+
+  const vkWeb = 'https://vk.com/im';
+  const vkApp = platform === 'android' ? 'https://vk.com/im' : 'vk://vk.com/im';
+
+  const okWeb = 'https://ok.ru/messages';
+  const okApp = platform === 'android' ? 'https://ok.ru/messages' : 'odnoklassniki://ok.ru/messages';
+
   const targets: Target[] = [
     {
       id: 'tg',
       name: 'Telegram',
       color: '#229ED9',
       icon: <TelegramIcon className="size-6" />,
-      href: `https://t.me/share/url?url=${enc(payload.combined)}`,
-      newTab: true,
+      ...makeLink(tgWeb, tgApp),
       msg: '🚀 Открываем Telegram — выберите, кому отправить',
     },
     {
@@ -71,8 +116,7 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       name: 'WhatsApp',
       color: '#25D366',
       icon: <WhatsAppIcon className="size-6" />,
-      href: `https://wa.me/?text=${enc(payload.combined)}`,
-      newTab: true,
+      ...makeLink(waWeb, waApp),
       msg: '🚀 Открываем WhatsApp — выберите чат',
     },
     {
@@ -80,8 +124,7 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       name: 'ВКонтакте',
       color: '#0077FF',
       icon: <VkIcon className="size-6" />,
-      href: 'https://vk.com/im',
-      newTab: true,
+      ...makeLink(vkWeb, vkApp, 'com.vkontakte.android'),
       copyFirst: true,
       msg: payload.url
         ? '📋 Текст и ссылка скопированы — вставьте в сообщение ВКонтакте'
@@ -101,8 +144,7 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       name: 'Одноклассники',
       color: '#EE8208',
       icon: <OkIcon className="size-6" />,
-      href: 'https://ok.ru/messages',
-      newTab: true,
+      ...makeLink(okWeb, okApp, 'ru.ok.android'),
       copyFirst: true,
       msg: payload.url
         ? '📋 Текст и ссылка скопированы — вставьте в сообщение в ОК'
@@ -194,6 +236,20 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
             onClick={(e) => {
               if (!guard(e)) return;
               if (t.copyFirst) void copyText(payload.combined);
+              if (t.fallbackHref) {
+                const fb = t.fallbackHref;
+                const timer = window.setTimeout(() => {
+                  if (!document.hidden) window.location.href = fb;
+                }, 1200);
+                window.addEventListener('pagehide', () => window.clearTimeout(timer), { once: true });
+                document.addEventListener(
+                  'visibilitychange',
+                  () => {
+                    if (document.hidden) window.clearTimeout(timer);
+                  },
+                  { once: true },
+                );
+              }
               celebrate(t.msg);
             }}
             className={tile}
