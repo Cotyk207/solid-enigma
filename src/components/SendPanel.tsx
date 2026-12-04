@@ -53,6 +53,7 @@ interface Target {
   icon: ReactNode;
   href: string;
   fallbackHref?: string;
+  useNativeShareOnMobile?: boolean;
   newTab: boolean;
   copyFirst?: boolean;
   msg: string;
@@ -125,6 +126,7 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       color: '#0077FF',
       icon: <VkIcon className="size-6" />,
       ...makeLink(vkWeb, vkApp, 'com.vkontakte.android'),
+      useNativeShareOnMobile: true,
       copyFirst: true,
       msg: payload.url
         ? '📋 Текст и ссылка скопированы — вставьте в сообщение ВКонтакте'
@@ -145,6 +147,7 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       color: '#EE8208',
       icon: <OkIcon className="size-6" />,
       ...makeLink(okWeb, okApp, 'ru.ok.android'),
+      useNativeShareOnMobile: true,
       copyFirst: true,
       msg: payload.url
         ? '📋 Текст и ссылка скопированы — вставьте в сообщение в ОК'
@@ -236,6 +239,20 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
             onClick={(e) => {
               if (!guard(e)) return;
               if (t.copyFirst) void copyText(payload.combined);
+              if (t.useNativeShareOnMobile && platform !== 'desktop' && canShare) {
+                e.preventDefault();
+                void navigator
+                  .share(
+                    payload.url ? { title, text: payload.text, url: payload.url } : { title, text: payload.text },
+                  )
+                  .then(() => celebrate('🎉 Поздравление отправлено!'))
+                  .catch((err: unknown) => {
+                    if (err instanceof Error && err.name === 'AbortError') return;
+                    celebrate(t.msg);
+                    window.location.href = t.href;
+                  });
+                return;
+              }
               if (t.fallbackHref) {
                 const fb = t.fallbackHref;
                 const timer = window.setTimeout(() => {
