@@ -80,10 +80,12 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       name: 'ВКонтакте',
       color: '#0077FF',
       icon: <VkIcon className="size-6" />,
-      href: payload.url ? `https://vk.com/share.php?url=${enc(payload.url)}&title=${enc(title)}` : 'https://vk.com/im',
+      href: 'https://vk.com/im',
       newTab: true,
       copyFirst: true,
-      msg: '📋 Текст скопирован — вставьте его в сообщение ВКонтакте',
+      msg: payload.url
+        ? '📋 Текст и ссылка скопированы — вставьте в сообщение ВКонтакте'
+        : '📋 Текст скопирован — вставьте его в сообщение ВКонтакте',
     },
     {
       id: 'viber',
