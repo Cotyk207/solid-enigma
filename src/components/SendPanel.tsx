@@ -101,10 +101,12 @@ export default function SendPanel({ card, recipient, title, mode, onMode, onEmpt
       name: 'Одноклассники',
       color: '#EE8208',
       icon: <OkIcon className="size-6" />,
-      href: payload.url ? `https://connect.ok.ru/offer?url=${enc(payload.url)}&title=${enc(title)}` : 'https://ok.ru/messages',
+      href: 'https://ok.ru/messages',
       newTab: true,
       copyFirst: true,
-      msg: '📋 Текст скопирован — вставьте его в сообщение в ОК',
+      msg: payload.url
+        ? '📋 Текст и ссылка скопированы — вставьте в сообщение в ОК'
+        : '📋 Текст скопирован — вставьте его в сообщение в ОК',
     },
     {
       id: 'mail',
