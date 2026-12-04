@@ -1,0 +1,626 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Lobster", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #06102a;
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(252, 211, 77, 0.35);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Surfaces ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-strong {
+  background: rgba(10, 22, 52, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #fde68a, #f59e0b 55%, #d97706);
+  color: #1f1305;
+  box-shadow:
+    0 12px 30px -12px rgba(245, 158, 11, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.btn-gold:hover {
+  filter: brightness(1.07);
+}
+
+/* ---------- Text effects ---------- */
+.text-gold {
+  background: linear-gradient(90deg, #fbbf24, #fff3c4, #f59e0b, #fde68a, #fbbf24);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+
+.text-ice {
+  background: linear-gradient(90deg, #075985, #38bdf8, #0c4a6e, #0284c7, #075985);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+
+.title-glow {
+  filter: drop-shadow(0 4px 18px rgba(251, 191, 36, 0.28));
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+/* ---------- Sky ---------- */
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.35;
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+.aurora-1 {
+  width: 60vw;
+  height: 40vh;
+  left: -12vw;
+  top: 4vh;
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.55), transparent);
+}
+.aurora-2 {
+  width: 55vw;
+  height: 45vh;
+  right: -15vw;
+  top: 18vh;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.45), transparent);
+  animation-delay: -7s;
+}
+.aurora-3 {
+  width: 50vw;
+  height: 35vh;
+  left: 25vw;
+  bottom: -10vh;
+  background: radial-gradient(closest-side, rgba(59, 130, 246, 0.35), transparent);
+  animation-delay: -12s;
+}
+
+@keyframes aurora {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 4vh, 0) scale(1.15);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+.twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+/* ---------- Garland ---------- */
+.bulb {
+  position: absolute;
+  width: 11px;
+  height: 17px;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background: var(--c);
+  box-shadow:
+    0 0 6px 2px var(--c),
+    0 0 18px 6px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: bulb-blink 1.7s ease-in-out infinite;
+}
+.bulb::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 2.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #334155;
+}
+.bulb::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  width: 3px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+@keyframes bulb-blink {
+  0%,
+  100% {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+  50% {
+    opacity: 0.35;
+    filter: brightness(0.6);
+    box-shadow: 0 0 2px 0 var(--c);
+  }
+}
+
+/* ---------- Movement ---------- */
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+.swing {
+  transform-origin: top center;
+  animation: swing 3.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes reveal-line {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.reveal-line {
+  animation: reveal-line 0.7s ease-out both;
+}
+
+@keyframes tick {
+  from {
+    transform: translateY(-35%);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.tick {
+  animation: tick 0.35s ease-out;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 40s linear infinite;
+}
+.spin-slow-rev {
+  animation: spin 50s linear infinite reverse;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toast-in {
+  animation: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- Music UI ---------- */
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq-bar.paused {
+  animation-play-state: paused;
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid rgba(252, 211, 77, 0.75);
+  animation: pulse-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.bubble {
+  position: relative;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 30px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+@media (max-width: 639px) {
+  .bubble::after {
+    left: auto;
+    right: 101px;
+  }
+}
+
+/* ---------- Tree ---------- */
+.tree-light {
+  animation: tree-light 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes tree-light {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.tree-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-pulse 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9));
+}
+@keyframes star-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+
+.star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 2.6s ease-in-out infinite;
+}
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.ornament {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ornament 4s ease-in-out infinite;
+}
+@keyframes ornament {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ---------- Crystal ball ---------- */
+.crystal {
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.95) 0,
+    rgba(191, 219, 254, 0.6) 8%,
+    rgba(99, 102, 241, 0.55) 35%,
+    rgba(76, 29, 149, 0.88) 70%,
+    rgba(30, 10, 60, 0.96) 100%
+  );
+  box-shadow:
+    0 0 70px rgba(139, 92, 246, 0.55),
+    inset 0 -20px 40px rgba(0, 0, 0, 0.35);
+}
+.crystal::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(244, 114, 182, 0.55),
+    transparent 40%,
+    rgba(56, 189, 248, 0.55),
+    transparent 75%
+  );
+  filter: blur(14px);
+  animation: spin 7s linear infinite;
+}
+.shake {
+  animation: shake 0.9s ease-in-out;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(-9deg) translateX(-5px);
+  }
+  30% {
+    transform: rotate(8deg) translateX(5px);
+  }
+  45% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* ---------- Envelope ---------- */
+.envelope {
+  position: relative;
+  display: block;
+  width: min(86vw, 380px);
+  aspect-ratio: 3 / 2;
+  perspective: 1200px;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.envelope:not(.is-open) {
+  animation: float 3.6s ease-in-out infinite;
+}
+.env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #b91c1c, #7f1d1d);
+  box-shadow: 0 40px 70px -25px rgba(0, 0, 0, 0.8);
+}
+.env-letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 88%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8%;
+  border-radius: 10px;
+  background: linear-gradient(#fffdf6, #fdf0d2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s;
+}
+.is-open .env-letter {
+  transform: translateY(-58%);
+}
+.env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.env-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #a81f1f, #871515);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+.env-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #941616, #b72626);
+  clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+}
+.env-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  z-index: 4;
+  transform-origin: top center;
+  background: linear-gradient(180deg, #d63c3c, #a11c1c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition:
+    transform 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    z-index 0s 0.32s;
+}
+.is-open .env-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+.env-seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 5;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 45%, #b45309 80%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.6);
+  transition:
+    transform 0.35s,
+    opacity 0.35s;
+}
+.envelope:not(.is-open):hover .env-seal {
+  transform: translate(-50%, -50%) scale(1.08) rotate(-8deg);
+}
+.is-open .env-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4) rotate(40deg);
+}
+.env-to {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  z-index: 5;
+  text-align: center;
+  font-size: clamp(20px, 5.4vw, 28px);
+  font-weight: 700;
+  color: #fde68a;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.3s;
+}
+.is-open .env-to {
+  opacity: 0;
+}
+
+/* ---------- Misc ---------- */
+input[type="range"].vol {
+  accent-color: #fcd34d;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
