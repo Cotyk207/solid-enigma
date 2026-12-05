@@ -44,9 +44,21 @@ class MusicEngine {
       /* ignore */
     }
     this.state = { playing: false, songIndex: 0, volume, everPlayed: false, supported };
+    const stopOnLeave = () => {
+      if (!this.state.playing && this.ctx?.state !== 'running') return;
+      this.token++;
+      this.stopVoices(true);
+      if (this.state.playing) this.update({ playing: false });
+      if (this.ctx && this.ctx.state === 'running') {
+        void this.ctx.suspend().catch(() => {});
+      }
+    };
     document.addEventListener('visibilitychange', () => {
-      if (this.state.playing) this.tick();
+      if (document.hidden) stopOnLeave();
     });
+    window.addEventListener('pagehide', stopOnLeave);
+    window.addEventListener('beforeunload', stopOnLeave);
+    document.addEventListener('freeze', stopOnLeave);
   }
 
   subscribe = (fn: () => void) => {
@@ -133,7 +145,7 @@ class MusicEngine {
         /* ignore */
       }
     }
-    if (token !== this.token) return;
+    if (token !== this.token || document.hidden) return;
     this.stopVoices();
     if (typeof index === 'number' && index >= 0 && index < SONGS.length) this.update({ songIndex: index });
 
@@ -188,7 +200,7 @@ class MusicEngine {
 
   /* ---------------- scheduler ---------------- */
 
-  private stopVoices() {
+  private stopVoices(immediate = false) {
     if (this.timer !== null) {
       clearInterval(this.timer);
       this.timer = null;
@@ -199,15 +211,24 @@ class MusicEngine {
     for (const bus of [this.wet, this.dry]) {
       if (!bus) continue;
       bus.gain.cancelScheduledValues(now);
-      bus.gain.setValueAtTime(bus.gain.value, now);
-      bus.gain.linearRampToValueAtTime(0, now + 0.2);
-      window.setTimeout(() => {
+      if (immediate) {
+        bus.gain.setValueAtTime(0, now);
         try {
           bus.disconnect();
         } catch {
           /* ignore */
         }
-      }, 600);
+      } else {
+        bus.gain.setValueAtTime(bus.gain.value, now);
+        bus.gain.linearRampToValueAtTime(0, now + 0.2);
+        window.setTimeout(() => {
+          try {
+            bus.disconnect();
+          } catch {
+            /* ignore */
+          }
+        }, 600);
+      }
     }
     this.wet = null;
     this.dry = null;
@@ -215,8 +236,8 @@ class MusicEngine {
 
   private tick = () => {
     const ctx = this.ctx;
-    if (!ctx || !this.state.playing || !this.wet) return;
-    const horizon = ctx.currentTime + (document.hidden ? 1.6 : 0.3);
+    if (!ctx || !this.state.playing || !this.wet || document.hidden) return;
+    const horizon = ctx.currentTime + 0.3;
     for (let guard = 0; guard < 500; guard++) {
       const song = SONGS[this.state.songIndex];
       const spb = 60 / song.bpm;
