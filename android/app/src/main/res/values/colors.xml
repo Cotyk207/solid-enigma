@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0D0C0B</color>
+    <color name="ln_ink">#FF0D0C0B</color>
+    <color name="ln_iron">#FF1C1916</color>
+    <color name="ln_gold">#FFC9A961</color>
+</resources>
