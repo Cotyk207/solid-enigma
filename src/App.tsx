@@ -1,63 +1,172 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import SkyBackground from './components/SkyBackground';
-import Snowfall from './components/Snowfall';
-import Fireworks from './components/Fireworks';
-import MusicPlayer from './components/MusicPlayer';
-import Toaster from './components/Toaster';
-import MainPage from './pages/MainPage';
-import CardPage from './pages/CardPage';
-import { decodeCard } from './lib/cardCodec';
+import { useEffect, useRef, useState } from 'react';
+import { useGame } from './game/useGame';
+import { TitleScreen } from './components/TitleScreen';
+import { GameScreen } from './components/GameScreen';
+import { CodexScreen } from './components/CodexScreen';
+import { JournalScreen } from './components/JournalScreen';
+import { EndingScreen } from './components/EndingScreen';
+import { SettingsSheet } from './components/SettingsSheet';
+import { loadSettings, saveSettings } from './game/storage';
+import { sound } from './game/audio';
+import { initNative } from './game/native';
 
-function BrokenLink({ onHome }: { onHome: () => void }) {
-  return (
-    <div className="mx-auto flex min-h-[100svh] max-w-lg flex-col items-center justify-center px-4 text-center">
-      <div className="text-7xl">⛄</div>
-      <h1 className="mt-4 font-display text-4xl">
-        <span className="text-gold">Ой, открытка растаяла!</span>
-      </h1>
-      <p className="mt-3 text-sky-100/75">
-        Похоже, ссылка скопировалась не полностью. Попросите отправителя прислать её ещё раз — или создайте своё
-        поздравление.
-      </p>
-      <button onClick={onHome} className="btn-gold mt-6 rounded-full px-7 py-3.5 font-black">
-        ✨ Создать поздравление
-      </button>
-    </div>
-  );
-}
-
+/**
+ * Корень игры. Здесь только маршрутизация экранов,
+ * звук и интеграция с Android (кнопка «Назад», свёртывание, ориентация).
+ */
 export default function App() {
-  const [hash, setHash] = useState(() => window.location.hash);
+  const api = useGame();
+  const [paused, setPaused] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [muted, setMuted] = useState(() => {
+    const s = loadSettings();
+    return !s.sound && !s.music;
+  });
+  const started = useRef(false);
 
+  const { screen, setScreen } = api;
+
+  // Первое касание — разрешение на звук.
   useEffect(() => {
-    const sync = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', sync);
-    window.addEventListener('popstate', sync);
+    const unlock = () => {
+      sound.unlock();
+      const s = loadSettings();
+      sound.setSound(s.sound);
+      sound.setMusic(s.music);
+      sound.setVolume(s.lastVolume);
+      if (s.music) sound.startMusic();
+    };
+    const onFirst = () => {
+      if (started.current) return;
+      started.current = true;
+      unlock();
+    };
+    window.addEventListener('pointerdown', onFirst, { once: true });
+    window.addEventListener('touchstart', onFirst, { once: true, passive: true });
     return () => {
-      window.removeEventListener('hashchange', sync);
-      window.removeEventListener('popstate', sync);
+      window.removeEventListener('pointerdown', onFirst);
+      window.removeEventListener('touchstart', onFirst);
     };
   }, []);
 
-  const isCard = hash.startsWith('#c=');
-  const card = useMemo(() => (isCard ? decodeCard(hash.slice(3)) : null), [hash, isCard]);
+  // Настройки: применение класса «меньше анимации» и аудио-состояния.
+  useEffect(() => {
+    const s = loadSettings();
+    document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);
+    sound.setSound(s.sound);
+    sound.setMusic(s.music);
+    sound.setVolume(s.lastVolume);
+  }, [screen, settingsOpen]);
 
-  const goHome = useCallback(() => {
-    window.history.pushState(null, '', window.location.pathname + window.location.search);
-    setHash('');
-    window.scrollTo({ top: 0 });
+  // Пауза при сворачивании приложения и корректный возврат.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        sound.pauseAll();
+      } else {
+        const s = loadSettings();
+        if (s.music) sound.resumeMusic();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+
+  // Кнопка «Назад» Android / Escape — пауза, а не выход.
+  useEffect(() => {
+    return initNative({
+      onBack: () => {
+        if (settingsOpen) {
+          setSettingsOpen(false);
+          return;
+        }
+        if (screen === 'title') return;
+        if (screen === 'codex' || screen === 'journal') {
+          setScreen('game');
+          return;
+        }
+        setPaused((p) => !p);
+      },
+      onPause: () => {
+        if (sound.musicOn) sound.pauseAll();
+      },
+      onResume: () => {
+        const s = loadSettings();
+        if (s.music) sound.resumeMusic();
+      },
+    });
+  }, [screen, settingsOpen, setScreen]);
+
+  const toggleMute = () => {
+    const s = loadSettings();
+    const next = !s.sound;
+    const updated = { ...s, sound: next, music: next };
+    saveSettings(updated);
+    sound.setSound(next);
+    sound.setMusic(next);
+    if (next) sound.resumeMusic();
+    setMuted(!next);
+    sound.softTap();
+  };
 
   return (
     <>
-      <SkyBackground />
-      <Snowfall />
-      <div className="relative z-10">
-        {isCard ? card ? <CardPage data={card} onCreateOwn={goHome} /> : <BrokenLink onHome={goHome} /> : <MainPage />}
-      </div>
-      <Fireworks />
-      <MusicPlayer showHint={!isCard} />
-      <Toaster />
+      {screen === 'title' && <TitleScreen api={api} />}
+      {screen === 'game' && <GameScreen api={api} muted={muted} onToggleMute={toggleMute} />}
+      {screen === 'codex' && <CodexScreen api={api} onClose={() => setScreen(api.state ? 'game' : 'title')} />}
+      {screen === 'journal' && <JournalScreen api={api} onClose={() => setScreen(api.state ? 'game' : 'title')} />}
+      {screen === 'ending' && <EndingScreen api={api} />}
+
+      {paused && screen !== 'title' && (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Пауза">
+          <div className="sheet">
+            <h3>Пауза</h3>
+            <div className="menu">
+              <button
+                className="btn primary"
+                onClick={() => {
+                  sound.choice();
+                  setPaused(false);
+                }}
+              >
+                Вернуться к истории
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  sound.softTap();
+                  setSettingsOpen(true);
+                }}
+              >
+                Настройки и управление
+              </button>
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  sound.softTap();
+                  setPaused(false);
+                  api.exitToTitle();
+                }}
+              >
+                В главное меню
+              </button>
+            </div>
+            <p style={{ textAlign: 'center', fontSize: 11, color: 'var(--salt-mute)', marginTop: 16 }}>
+              Прогресс сохранён автоматически
+            </p>
+          </div>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <SettingsSheet
+          inGame
+          onClose={() => {
+            setSettingsOpen(false);
+            setPaused(false);
+          }}
+        />
+      )}
     </>
   );
 }

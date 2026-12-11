@@ -2,3 +2,16 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Android: сборочный мусор, но проект и gradle-wrapper в репозитории
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+*.apk
+*.aab
+*.keystore
+!android/app/debug.keystore

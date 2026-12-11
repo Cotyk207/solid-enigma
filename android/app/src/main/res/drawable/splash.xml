@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Заставка запуска: тёмный фон, соляная волна и огонёк.
+  Совпадает с титульным экраном, поэтому переход в игру незаметен.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0D0C0B"
+                android:centerColor="#121A18"
+                android:endColor="#0A0C0B"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:gravity="center">
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="160dp"
+            android:height="160dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:pathData="M54,24 L82,34 V58 C82,74 69,84 54,88 C39,84 26,74 26,58 V34 Z"
+                android:fillColor="#2B4A42"
+                android:strokeColor="#C9A961"
+                android:strokeWidth="2" />
+            <path
+                android:pathData="M36,58 C41,50 46,50 51,58 C56,66 61,66 66,58"
+                android:strokeColor="#C9CFA3"
+                android:strokeWidth="3"
+                android:fillColor="#00000000"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M54,38 C57,43 59,46 59,49 C59,53 57,55 54,55 C51,55 49,53 49,49 C49,46 51,43 54,38 Z"
+                android:fillColor="#C96B3A" />
+        </vector>
+    </item>
+</layer-list>
